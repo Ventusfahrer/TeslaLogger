@@ -1,0 +1,60 @@
+name: TeslaLogger HA beta image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'NET8'
+      - 'NET8**'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore and build TeslaLogger
+        run: |
+          dotnet restore TeslaLoggerNET8.sln
+          dotnet build --no-restore TeslaLoggerNET8.sln -c Debug
+
+      - name: Checkout OVMSLogger (NET8)
+        uses: actions/checkout@v4
+        with:
+          repository: bassmaster187/OVMSLogger
+          ref: NET8
+          path: OVMSLogger
+
+      - name: Restore and build OVMSLogger
+        run: |
+          dotnet restore OVMSLogger/OVMS.sln
+          dotnet build --no-restore OVMSLogger/OVMS.sln
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish HA beta image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ghcr.io/ventusfahrer/teslalogger:ha-beta

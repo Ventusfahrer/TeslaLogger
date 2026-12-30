@@ -102,7 +102,7 @@ namespace TeslaLogger
                     if ((wx.Response as HttpWebResponse)?.StatusCode == HttpStatusCode.NotFound)
                     {
                         Logfile.Log(wx.Message);
-                        return "";
+                        return new GoECurrentData("", ApiVersion.V1);
                     }
 
                 }

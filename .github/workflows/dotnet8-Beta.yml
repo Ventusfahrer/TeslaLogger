@@ -12,6 +12,8 @@ on:
   
 jobs:
   build:
+    # Fork pushes must not publish the upstream beta image.
+    if: github.repository == 'bassmaster187/TeslaLogger'
     runs-on: ubuntu-latest
 
     steps:
