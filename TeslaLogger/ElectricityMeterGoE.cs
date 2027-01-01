@@ -128,15 +128,20 @@ namespace TeslaLogger
 
                 // energy GRID in Wh since car connected
                 double? grid = GetDoubleValue(jsonResult, "whg");
+                double? solar = GetDoubleValue(jsonResult, "whs");
+                double? battery = GetDoubleValue(jsonResult, "whb");
+                double? other = GetDoubleValue(jsonResult, "who");
+
+                // Without source data, go-e can report all charging energy as "other".
+                // Do not turn a zero grid reading into a false 100% PV share in this case.
+                if (grid == 0 && solar == 0 && battery == 0 && other > 0)
+                    return null;
 
                 // if grid energy is not reported (e.g. no go-e Controller data),
                 // calculate it from the energy balance: wh = whs + whb + whg + who
                 if (grid == null)
                 {
                     double? total = GetDoubleValue(jsonResult, "wh");
-                    double? solar = GetDoubleValue(jsonResult, "whs");
-                    double? battery = GetDoubleValue(jsonResult, "whb");
-                    double? other = GetDoubleValue(jsonResult, "who");
 
                     if (total != null && solar != null && battery != null && other != null)
                         grid = total - solar - battery - other;

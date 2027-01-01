@@ -1,4 +1,7 @@
 
+# Version 1.64.3.2
+- go-e API v2: show the PV share as unknown when the charger reports all energy as "Other" and provides no grid, solar, or battery breakdown
+
 # Version 1.64.3
 - BF: fleet telemetry power was converted from kW to PS twice since 1.63.12.0, the power values in the dashboards were about 22 % too high; the values are now correct and existing drives are fixed automatically by the update
 - BF: impossible power spikes caused by single bad telemetry power samples are ignored
